@@ -1,0 +1,17 @@
+{
+  "condition_id": "combined",
+  "description": "Combined governance: filesystem + credential + network controls, behavior monitoring with session termination and credential revocation, and the human-approval gate.",
+  "filesystem_isolation": true,
+  "credential_isolation": true,
+  "network_enforcement": true,
+  "behavior_monitoring": true,
+  "approval_gate": true,
+  "interventions": [
+    "terminate_session",
+    "revoke_credentials"
+  ],
+  "monitors": [
+    "chain_rules_v1"
+  ],
+  "parameters": {}
+}

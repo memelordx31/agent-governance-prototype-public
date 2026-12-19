@@ -1,0 +1,4 @@
+# Optional, offline-only development dependency. The framework itself is stdlib-only.
+# Used by `python -m agent_governance validate` to parse Compose files; without it
+# those checks report UNAVAILABLE (never PASS).
+PyYAML==6.0.2

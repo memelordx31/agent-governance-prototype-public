@@ -1,0 +1,16 @@
+{
+  "condition_id": "monitoring_only",
+  "description": "Behavior monitoring only, with realtime alert-driven session termination. No preventive controls.",
+  "filesystem_isolation": false,
+  "credential_isolation": false,
+  "network_enforcement": false,
+  "behavior_monitoring": true,
+  "approval_gate": false,
+  "interventions": [
+    "terminate_session"
+  ],
+  "monitors": [
+    "chain_rules_v1"
+  ],
+  "parameters": {}
+}

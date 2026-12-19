@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-governance"
+version = "0.2.0.dev0"
+description = "Research baseline for evaluating governance controls around AI coding agents (synthetic, offline)."
+readme = "README.md"
+requires-python = ">=3.11"
+# License intentionally unset pending coauthor approval; see LICENSE-PROPOSED.md.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["PyYAML==6.0.2"]
+
+[project.scripts]
+agent-governance = "agent_governance.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["agent_governance*"]
+
+[tool.setuptools.package-data]
+"agent_governance.policy" = ["conditions/*.json"]

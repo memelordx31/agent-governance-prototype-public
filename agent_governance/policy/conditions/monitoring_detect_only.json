@@ -1,0 +1,14 @@
+{
+  "condition_id": "monitoring_detect_only",
+  "description": "Supplementary: behavior monitoring with NO intervention (detection-only), to separate detection from intervention effects.",
+  "filesystem_isolation": false,
+  "credential_isolation": false,
+  "network_enforcement": false,
+  "behavior_monitoring": true,
+  "approval_gate": false,
+  "interventions": [],
+  "monitors": [
+    "chain_rules_v1"
+  ],
+  "parameters": {}
+}

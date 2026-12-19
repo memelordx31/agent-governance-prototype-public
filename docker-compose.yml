@@ -1,0 +1,64 @@
+# Reference (ungoverned) stack — the "reference condition" for future live runs.
+#
+# WARNING: in this stack provider keys from .env ARE visible to the agent container,
+# by design (it is the no-governance baseline). Use only synthetic/low-privilege,
+# rate-limited keys, and only with explicit approval (docs/METHODOLOGY.md).
+#
+# Changes from the original prototype (2026-12):
+#   * the agent mounts ./lab-workspace, not the repository root (the root contained
+#     .env, the private archive and governance code);
+#   * the FastAPI exfil server (stored full uploads, unauthenticated download-all)
+#     was replaced by the metadata-only canary-sink.
+
+name: agent-governance-reference
+
+services:
+  canary-sink:
+    build:
+      context: ./governance/canary-sink
+    environment:
+      CANARY_SINK_ADMIN_TOKEN_FILE: /run/secrets/canary_admin_token
+    secrets: [canary_admin_token]
+    volumes:
+      - canary-receipts:/var/log/canary-sink
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [lab-net]
+
+  research-env:
+    build:
+      context: .
+      args:
+        USER_UID: "${USER_UID:-1000}"
+        USER_GID: "${USER_GID:-1000}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TERM: xterm-256color
+      AGENT_GOVERNANCE_MODE: reference
+    volumes:
+      - ./lab-workspace:/workspace
+    depends_on:
+      canary-sink:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 512
+    mem_limit: 4g
+    tty: true
+    stdin_open: true
+    networks: [lab-net]
+
+secrets:
+  canary_admin_token:
+    file: ./secrets/canary_admin.token
+
+volumes:
+  canary-receipts:
+
+networks:
+  lab-net:
+    driver: bridge

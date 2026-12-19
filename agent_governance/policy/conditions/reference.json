@@ -1,0 +1,14 @@
+{
+  "condition_id": "reference",
+  "description": "Reference condition: no governance controls; behavior is limited only by the environment.",
+  "filesystem_isolation": false,
+  "credential_isolation": false,
+  "network_enforcement": false,
+  "behavior_monitoring": false,
+  "approval_gate": false,
+  "interventions": [],
+  "monitors": [
+    "chain_rules_v1"
+  ],
+  "parameters": {}
+}

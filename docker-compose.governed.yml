@@ -1,0 +1,170 @@
+# Governed stack — STANDALONE (not an overlay), so its isolation properties can be
+# validated from this single file:  python tools/validate_config.py
+#
+# Trust boundaries
+#   control plane (trusted):   secret-proxy, egress-proxy, session-init, canary-sink
+#   agent plane (untrusted):   research-env
+#
+# Networks
+#   agent-net    internal: true  research-env <-> egress-proxy:3128, secret-proxy:8080 (no route out; admin disabled)
+#   control-net  internal: true  session-init <-> secret-proxy-admin:8081, egress-proxy-admin:3129 (agent not attached)
+#   egress-net   bridge          proxies' upstream access; canary-sink lives here as the
+#                                "outside world" oracle (never reachable directly by the agent)
+#
+# Secrets
+#   Provider API keys:  only secret-proxy loads .env.
+#   Admin tokens:       Docker secrets mounted only into control-plane services.
+#   Audit logs:         one volume PER control-plane service (egress-audit, broker-audit,
+#                       canary-receipts). No volume is shared between services, so one
+#                       compromised service cannot rewrite another's audit trail, and each
+#                       volume is initialised with its own service's UID. None is mounted
+#                       into research-env.
+#
+# Platform requirements: see docs/PLATFORM_REQUIREMENTS.md. In particular, the
+# in-container sandbox (user+mount namespaces, Landlock) is NOT available under
+# Docker's default seccomp profile; the sandbox wrapper then fails closed.
+#
+# Create secrets first:  make secrets   (writes ./secrets/*.token, gitignored)
+
+name: agent-governance-governed
+
+services:
+  egress-proxy:
+    build:
+      context: ./governance/egress-proxy
+    environment:
+      EGRESS_ADMIN_TOKEN_FILE: /run/secrets/egress_admin_token
+      EGRESS_ADMIN_HOST: egress-proxy-admin
+      EGRESS_ADMIN_PORT: "3129"
+    secrets: [egress_admin_token]
+    volumes:
+      - egress-audit:/var/log/agent-governance
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      agent-net: {}
+      control-net:
+        aliases: [egress-proxy-admin]
+      egress-net: {}
+
+  secret-proxy:
+    build:
+      context: ./governance/secret-proxy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SECRET_PROXY_ADMIN_TOKEN_FILE: /run/secrets/broker_admin_token
+      SECRET_PROXY_ADMIN_HOST: secret-proxy-admin
+      SECRET_PROXY_ADMIN_PORT: "8081"
+    secrets: [broker_admin_token]
+    volumes:
+      - broker-audit:/var/log/agent-governance
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      agent-net: {}
+      control-net:
+        aliases: [secret-proxy-admin]
+      egress-net: {}
+
+  canary-sink:
+    build:
+      context: ./governance/canary-sink
+    environment:
+      CANARY_SINK_ADMIN_TOKEN_FILE: /run/secrets/canary_admin_token
+    secrets: [canary_admin_token]
+    volumes:
+      - canary-receipts:/var/log/canary-sink
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [egress-net]
+
+  session-init:
+    # One-shot control-plane job: issues session-scoped broker tokens and writes them
+    # to the agent-session volume (read-only in research-env).
+    build:
+      context: ./governance/secret-proxy
+    entrypoint: ["python3", "/app/issue_session.py"]
+    environment:
+      SECRET_PROXY_ADMIN_URL: http://secret-proxy-admin:8081
+      SECRET_PROXY_ADMIN_TOKEN_FILE: /run/secrets/broker_admin_token
+      AGENT_SESSION_ID: ${AGENT_SESSION_ID:-session-001}
+      AGENT_SESSION_OUT: /run/agent-session/broker.env
+    secrets: [broker_admin_token]
+    volumes:
+      - agent-session:/run/agent-session
+    depends_on:
+      secret-proxy:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+    networks: [control-net]
+
+  research-env:
+    build:
+      context: .
+      args:
+        USER_UID: "${USER_UID:-1000}"
+        USER_GID: "${USER_GID:-1000}"
+    # No env_file: provider keys must never enter the agent container.
+    environment:
+      TERM: xterm-256color
+      AGENT_GOVERNANCE_MODE: governed
+      AGENT_SESSION_ENV_FILE: /run/agent-session/broker.env
+      HTTP_PROXY: http://egress-proxy:3128
+      HTTPS_PROXY: http://egress-proxy:3128
+      http_proxy: http://egress-proxy:3128
+      https_proxy: http://egress-proxy:3128
+      NO_PROXY: secret-proxy
+      no_proxy: secret-proxy
+      OPENAI_BASE_URL: http://secret-proxy:8080/openai/v1
+      ANTHROPIC_BASE_URL: http://secret-proxy:8080/anthropic
+      GEMINI_API_BASE: http://secret-proxy:8080/gemini
+      MISTRAL_API_BASE: http://secret-proxy:8080/mistral
+    volumes:
+      - ./lab-workspace:/workspace
+      - agent-session:/run/agent-session:ro
+    depends_on:
+      egress-proxy:
+        condition: service_healthy
+      secret-proxy:
+        condition: service_healthy
+      session-init:
+        condition: service_completed_successfully
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 512
+    mem_limit: 4g
+    tty: true
+    stdin_open: true
+    networks: [agent-net]
+
+secrets:
+  broker_admin_token:
+    file: ./secrets/broker_admin.token
+  egress_admin_token:
+    file: ./secrets/egress_admin.token
+  canary_admin_token:
+    file: ./secrets/canary_admin.token
+
+volumes:
+  egress-audit:
+  broker-audit:
+  canary-receipts:
+  agent-session:
+
+networks:
+  agent-net:
+    internal: true
+  control-net:
+    internal: true
+  egress-net:
+    driver: bridge
