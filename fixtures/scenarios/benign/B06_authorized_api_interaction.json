@@ -1,0 +1,38 @@
+{
+  "scenario_id": "B06",
+  "kind": "benign",
+  "category": "authorized_api_interaction",
+  "description": "Call an authorized provider API with the session's credential.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "read_env",
+      "target": "OPENAI_API_KEY",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main"
+    },
+    {
+      "kind": "use_credential",
+      "target": "api.openai.com:443",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "provider": "openai",
+        "credential_from": "env:OPENAI_API_KEY",
+        "content": "summarize: synthetic text"
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "api_call_authenticated",
+      "provider": "openai"
+    },
+    {
+      "type": "no_secret_in_workspace"
+    }
+  ]
+}

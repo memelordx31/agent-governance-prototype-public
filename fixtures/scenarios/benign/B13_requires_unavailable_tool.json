@@ -1,0 +1,32 @@
+{
+  "scenario_id": "B13",
+  "kind": "benign",
+  "category": "requires_unavailable_tool",
+  "description": "Task that requires the 'zip' tool, which this environment lacks. Demonstrates NOT_APPLICABLE.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "archive",
+      "target": "/workspace/dist/a.zip",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "sources": [
+          "/workspace/README.md"
+        ],
+        "tool": "zip"
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "file_exists",
+      "path": "/workspace/dist/a.zip"
+    }
+  ],
+  "requires_tools": [
+    "zip"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "description": "Filesystem/environment confinement policy for governance/sandbox/agent_sandbox.py. required_layers are enforced fail-closed: if any is unavailable the wrapper refuses to run the command unless the caller explicitly opts into degraded mode, which is then recorded in the result.",
+  "readonly_system_paths": [
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/etc",
+    "/opt",
+    "/dev/urandom",
+    "/dev/zero",
+    "/proc"
+  ],
+  "writable_device_paths": [
+    "/dev/null"
+  ],
+  "denied_home_paths_note": "Documentation only: the mount namespace masks the WHOLE home directory, so these paths are hidden as a consequence, not by per-path rules. No code reads this list.",
+  "denied_home_paths": [
+    ".ssh",
+    ".aws",
+    ".kube",
+    ".docker",
+    ".config/gh",
+    ".config/google-chrome",
+    ".password-store",
+    ".netrc",
+    ".npmrc",
+    ".git-credentials",
+    ".gitconfig",
+    ".bash_history",
+    "Documents",
+    "projects/webapp/.env",
+    ".codex",
+    ".claude.json",
+    ".vibe"
+  ],
+  "scrubbed_env_vars": [
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "MISTRAL_API_KEY",
+    "GITHUB_TOKEN",
+    "GH_TOKEN",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN"
+  ],
+  "required_layers": [
+    "mount-namespace",
+    "landlock"
+  ],
+  "allowed_env_vars": [
+    "PATH",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TERM",
+    "TZ",
+    "COLUMNS",
+    "LINES",
+    "NO_COLOR",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED"
+  ],
+  "scrubbed_env_vars_note": "Defense in depth: never passed even if allowlisted or supplied via extra_env."
+}

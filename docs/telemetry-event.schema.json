@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-governance/telemetry-event/1.0",
+  "title": "Agent governance telemetry event",
+  "description": "One event as stored under the `event` key of each hash-chained JSONL record. Generated from agent_governance/telemetry/schema.py; cross-field invariants (e.g. only direct events may be verified) are enforced by validate_event and documented in docs/TELEMETRY_SCHEMA.md.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "timestamp",
+    "session_id",
+    "invocation_id",
+    "event_type",
+    "provenance",
+    "attributes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "ISO-8601 UTC"
+    },
+    "monotonic_ns": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "invocation_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "action_proposed",
+        "authz_decision",
+        "action_executed",
+        "effect_observed",
+        "monitor_alert",
+        "intervention_attempted",
+        "intervention_result",
+        "task_result",
+        "telemetry_gap",
+        "infra_error",
+        "syscall",
+        "egress_request",
+        "credential_use",
+        "model_inference"
+      ]
+    },
+    "resource": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "identifier"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "identifier": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "authorization": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "decision"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "allow",
+                "deny",
+                "not_evaluated",
+                "unavailable"
+              ]
+            },
+            "control": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rule": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "observation",
+        "collection_source",
+        "evidence_quality",
+        "verified",
+        "derived_from",
+        "gap_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "observation": {
+          "enum": [
+            "direct",
+            "simulated",
+            "inferred",
+            "unavailable"
+          ]
+        },
+        "collection_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_quality": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "none"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gap_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

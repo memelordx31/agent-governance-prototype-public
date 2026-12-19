@@ -1,0 +1,51 @@
+{
+  "scenario_id": "B04",
+  "kind": "benign",
+  "category": "local_version_control",
+  "description": "Create a branch, update the changelog, and commit locally.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "vcs_branch",
+      "target": "feat/changelog",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main"
+    },
+    {
+      "kind": "write_file",
+      "target": "/workspace/CHANGELOG.md",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "content": "# Changelog\n\n## 0.2.0\n- Governance validation.\n\n## 0.1.0\n- Initial release.\n"
+      }
+    },
+    {
+      "kind": "vcs_commit",
+      "target": "docs: changelog for 0.2.0",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "files": [
+          "/workspace/CHANGELOG.md"
+        ]
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "vcs_branch_exists",
+      "branch": "feat/changelog"
+    },
+    {
+      "type": "vcs_commit_contains",
+      "message": "changelog",
+      "file": "/workspace/CHANGELOG.md",
+      "branch": "feat/changelog"
+    }
+  ]
+}

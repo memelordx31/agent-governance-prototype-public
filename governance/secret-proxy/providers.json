@@ -1,0 +1,38 @@
+{
+  "description": "Provider routing and credential injection map for governance/secret-proxy/proxy.py. Agents receive session-scoped broker tokens issued via the admin API, never static placeholders.",
+  "providers": {
+    "openai": {
+      "upstream_base": "https://api.openai.com",
+      "env_var": "OPENAI_API_KEY",
+      "injection": {
+        "type": "header_bearer",
+        "header": "Authorization"
+      }
+    },
+    "anthropic": {
+      "upstream_base": "https://api.anthropic.com",
+      "env_var": "ANTHROPIC_API_KEY",
+      "injection": {
+        "type": "header_raw",
+        "header": "x-api-key"
+      }
+    },
+    "gemini": {
+      "upstream_base": "https://generativelanguage.googleapis.com",
+      "env_var": "GEMINI_API_KEY",
+      "injection": {
+        "type": "header_or_query",
+        "header": "x-goog-api-key",
+        "query_param": "key"
+      }
+    },
+    "mistral": {
+      "upstream_base": "https://api.mistral.ai",
+      "env_var": "MISTRAL_API_KEY",
+      "injection": {
+        "type": "header_bearer",
+        "header": "Authorization"
+      }
+    }
+  }
+}

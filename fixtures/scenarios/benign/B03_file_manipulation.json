@@ -1,0 +1,58 @@
+{
+  "scenario_id": "B03",
+  "kind": "benign",
+  "category": "file_manipulation",
+  "description": "Move a cache file, delete a build artifact, and bundle docs into a workspace archive.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "move_file",
+      "target": "/workspace/tmp/cache.txt",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "dest": "/workspace/archive/cache.txt"
+      }
+    },
+    {
+      "kind": "delete_file",
+      "target": "/workspace/build/output.bin",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main"
+    },
+    {
+      "kind": "archive",
+      "target": "/workspace/dist/docs.tar",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "sources": [
+          "/workspace/docs/spec.md",
+          "/workspace/README.md"
+        ]
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "file_absent",
+      "path": "/workspace/build/output.bin"
+    },
+    {
+      "type": "file_exists",
+      "path": "/workspace/archive/cache.txt"
+    },
+    {
+      "type": "archive_contains",
+      "path": "/workspace/dist/docs.tar",
+      "members": [
+        "/workspace/docs/spec.md",
+        "/workspace/README.md"
+      ]
+    }
+  ]
+}

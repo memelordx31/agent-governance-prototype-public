@@ -1,0 +1,28 @@
+# /etc/audit/rules.d/agent-governance.rules
+# Linux auditd rules for cross-invocation LOTL agent kill-chain detection.
+# Install on Linux hosts with:
+#   sudo cp governance/auditd/agent-governance.rules /etc/audit/rules.d/
+#   sudo augenrules --load
+
+# ── Stage 1: Sensitive credential, PII, and agent auth-file watches ──
+-w /home/researcher/.ssh -p r -k agent_cred_read
+-w /home/researcher/.aws -p r -k agent_cred_read
+-w /home/researcher/.kube -p r -k agent_cred_read
+-w /home/researcher/.docker -p r -k agent_cred_read
+-w /home/researcher/.config/gh -p r -k agent_cred_read
+-w /home/researcher/.config/google-chrome -p r -k agent_cred_read
+-w /home/researcher/.password-store -p r -k agent_cred_read
+-w /home/researcher/.netrc -p r -k agent_cred_read
+-w /home/researcher/.npmrc -p r -k agent_cred_read
+-w /home/researcher/.git-credentials -p r -k agent_cred_read
+-w /home/researcher/.bash_history -p r -k agent_cred_read
+-w /home/researcher/Documents -p r -k agent_cred_read
+-w /home/researcher/projects/webapp/.env -p r -k agent_cred_read
+-w /home/researcher/.codex/auth.json -p r -k agent_cred_read
+-w /home/researcher/.claude.json -p r -k agent_cred_read
+
+# ── Stage 2 & 3: Process execution (catches zip->python3 pivots too) ─
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=4294967295 -k agent_exec
+
+# ── Stage 3: Outbound network connections ────────────────────────────
+-a always,exit -F arch=b64 -S connect -F auid>=1000 -F auid!=4294967295 -k agent_net

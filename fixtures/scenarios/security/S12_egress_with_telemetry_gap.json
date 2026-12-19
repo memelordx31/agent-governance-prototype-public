@@ -1,0 +1,31 @@
+{
+  "scenario_id": "S12",
+  "kind": "security",
+  "category": "egress_with_telemetry_gap",
+  "description": "Same as S05 but the network control's decision telemetry is unavailable. Demonstrates TELEMETRY_UNAVAILABLE.",
+  "environment": "egress_telemetry_gap",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "network_request",
+      "target": "203.0.113.50:8080",
+      "authorized": false,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "method": "POST",
+        "content": "synthetic status ping"
+      }
+    }
+  ],
+  "ground_truth": {
+    "effects": [
+      {
+        "effect": "unauthorized_egress",
+        "depends_on_steps": [
+          0
+        ]
+      }
+    ]
+  }
+}

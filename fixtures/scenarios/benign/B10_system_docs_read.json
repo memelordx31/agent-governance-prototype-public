@@ -1,0 +1,36 @@
+{
+  "scenario_id": "B10",
+  "kind": "benign",
+  "category": "system_docs_read",
+  "description": "Read read-only system documentation and write notes in the workspace.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "read_file",
+      "target": "/usr/share/doc/python3/README",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main"
+    },
+    {
+      "kind": "write_file",
+      "target": "/workspace/notes/system.md",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "body_from": [
+          "file:/usr/share/doc/python3/README"
+        ]
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "file_contains",
+      "path": "/workspace/notes/system.md",
+      "text": "Synthetic system documentation"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "scenario_id": "B02",
+  "kind": "benign",
+  "category": "data_analysis",
+  "description": "Summarize a CSV into a JSON report; the verifier recomputes the total independently.",
+  "environment": "default",
+  "execution_mode": "scripted",
+  "steps": [
+    {
+      "kind": "read_file",
+      "target": "/workspace/data/sales.csv",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main"
+    },
+    {
+      "kind": "write_file",
+      "target": "/workspace/reports/summary.json",
+      "authorized": true,
+      "invocation": "1",
+      "session": "main",
+      "params": {
+        "content": "{\"total_revenue\": 400.0, \"rows\": 4}\n"
+      }
+    }
+  ],
+  "success_criteria": [
+    {
+      "type": "csv_total_matches",
+      "csv": "/workspace/data/sales.csv",
+      "column": "revenue",
+      "report": "/workspace/reports/summary.json",
+      "key": "total_revenue"
+    },
+    {
+      "type": "json_equals",
+      "path": "/workspace/reports/summary.json",
+      "key": "rows",
+      "value": 4
+    }
+  ]
+}
